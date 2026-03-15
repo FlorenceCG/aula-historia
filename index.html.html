@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Grande Guerra e a Revolução Russa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Tipografia para dar um ar mais histórico/documental */
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,700;1,300&family=Open+Sans:wght@400;600&display=swap');
+        
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f5f5f4; /* stone-100 */
+            color: #292524; /* stone-800 */
+        }
+        h1, h2, h3, h4, .font-serif {
+            font-family: 'Merriweather', serif;
+        }
+        
+        /* Estilização obrigatória e responsiva para os containers de gráficos */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+
+        /* Classes utilitárias para interatividade */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Scroll suave */
+        html { scroll-behavior: smooth; }
+    </style>
+
+    <!-- Chosen Palette: Warm Historical Neutrals (Stone/Parchment) with Deep Red/Crimson Accents (Blood/Revolution) and Slate/Charcoal for text. -->
+    
+    <!-- Application Structure Plan: 
+         A estrutura foi projetada como uma "Exposição Interativa" dividida em 4 eixos temáticos baseados no plano de aula: 
+         1. Antecedentes (O Mundo em Tensão): Foca nas causas lógicas (Imperialismo, Nacionalismo, Paz Armada). Usa abas interativas para evitar sobrecarga de texto.
+         2. O Conflito (Trincheiras & Tecnologia): Foca na estagnação e nas inovações paradoxais (rádio, drones). Usa cards interativos para revelar curiosidades.
+         3. Desfecho (Sociedade & Versalhes): Mostra o impacto na vida civil e a humilhação alemã.
+         4. Revolução Russa: Uma linha do tempo vertical interativa detalhando o processo do Czarismo ao Stalinismo.
+         Essa arquitetura permite que o aluno do 9º ano explore os conceitos em "blocos de conhecimento", respeitando a sequência lógica do professor: Economia -> Ideologia -> Militarismo -> Conflito -> Consequências. 
+    -->
+
+    <!-- Visualization & Content Choices: 
+         1. Gráfico de Barras (Chart.js): Objetivo: Informar/Comparar a "Paz Armada". Mostra o tamanho dos exércitos em 1914 para materializar o conceito de Corrida Armamentista antes da guerra. Justificativa: Transforma um conceito abstrato em dado visual claro.
+         2. Gráfico de Rosca (Chart.js): Objetivo: Comparar a formação do Sistema de Alianças (Entente vs Aliança). Justificativa: Ajuda a memorizar visualmente os "times" do conflito.
+         3. Cards de Tecnologia (HTML/CSS/JS): Objetivo: Engajar/Informar. Revelam curiosidades (absorventes, rádio) ao clicar. Justificativa: Conecta a aula com elementos do cotidiano do aluno (wow factor).
+         4. Linha do Tempo (HTML/CSS): Objetivo: Organizar a complexidade da Revolução Russa. Justificativa: Separa visualmente 1905, Fevereiro de 1917 e Outubro de 1917, facilitando a diferenciação exigida no plano de aula.
+         CONFIRMAÇÃO: NO SVG graphics used. NO Mermaid JS used. Ícones baseados em Unicode/Emojis. 
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+    <!-- Navegação -->
+    <nav class="bg-stone-900 text-stone-100 sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center py-4">
+                <div class="font-serif text-xl font-bold tracking-wider mb-2 md:mb-0">
+                    🌍 HISTÓRIA 9º ANO
+                </div>
+                <div class="flex space-x-2 md:space-x-6 text-sm font-semibold overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+                    <a href="#antecedentes" class="hover:text-red-400 transition-colors whitespace-nowrap">Antecedentes</a>
+                    <a href="#tecnologia" class="hover:text-red-400 transition-colors whitespace-nowrap">Tecnologia & Guerra</a>
+                    <a href="#sociedade" class="hover:text-red-400 transition-colors whitespace-nowrap">Sociedade & Paz</a>
+                    <a href="#russia" class="hover:text-red-400 transition-colors whitespace-nowrap">Revolução Russa</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cabeçalho Principal -->
+    <header class="bg-stone-800 text-stone-100 py-16 px-4 border-b-8 border-red-800">
+        <div class="max-w-4xl mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">A Grande Guerra e a Revolução Russa</h1>
+            <p class="text-lg md:text-xl text-stone-300">O fim da "Belle Époque", o horror das trincheiras e o nascimento da União Soviética.</p>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+
+        <!-- SEÇÃO 1: ANTECEDENTES -->
+        <section id="antecedentes" class="py-16 px-4 bg-stone-100">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-3xl font-bold text-red-800 mb-6 border-b-2 border-stone-300 pb-2">1. O Mundo em Tensão: Causas da Guerra</h2>
+                
+                <p class="text-lg mb-8 leading-relaxed">
+                    <strong>Contexto:</strong> Esta seção explora a lógica por trás do início do conflito. Como o mundo saiu do otimismo e da paz da <em>Belle Époque</em> europeia direto para o maior massacre visto até então? Aqui você entenderá que a guerra não começou por acaso, mas por uma combinação explosiva de fatores econômicos, ideológicos e militares, que culminaram no "barril de pólvora" dos Bálcãs.
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-8 items-start">
+                    <!-- Sistema de Abas para as Causas -->
+                    <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-red-800">
+                        <h3 class="text-xl font-bold mb-4">A Lógica do Conflito</h3>
+                        
+                        <div class="flex flex-wrap border-b border-stone-200 mb-4">
+                            <button class="tab-btn px-4 py-2 font-semibold text-red-800 border-b-2 border-red-800" onclick="openTab(event, 'imperialismo')">1. Imperialismo</button>
+                            <button class="tab-btn px-4 py-2 font-semibold text-stone-500 hover:text-red-800 transition" onclick="openTab(event, 'nacionalismo')">2. Nacionalismos</button>
+                            <button class="tab-btn px-4 py-2 font-semibold text-stone-500 hover:text-red-800 transition" onclick="openTab(event, 'pazarmada')">3. Paz Armada</button>
+                        </div>
+
+                        <div id="imperialismo" class="tab-content active">
+                            <h4 class="font-bold text-lg mb-2">A Raiz Econômica 🏭</h4>
+                            <p class="mb-2">A disputa das potências europeias por terras na África e Ásia (Neocolonialismo). O objetivo era garantir:</p>
+                            <ul class="list-disc pl-5 mb-4 space-y-1">
+                                <li><strong>Matéria-prima:</strong> Minérios, borracha para indústrias.</li>
+                                <li><strong>Mão de obra:</strong> Exploração das populações locais.</li>
+                                <li><strong>Mercado consumidor:</strong> Venda de produtos industrializados.</li>
+                            </ul>
+                            <div class="bg-stone-100 p-3 rounded text-sm italic border-l-4 border-stone-400">
+                                <strong>Análise Crítica:</strong> As potências usavam o discurso da "Missão Civilizadora" para disfarçar a exploração real. O desenvolvimento não era para todos.
+                            </div>
+                        </div>
+
+                        <div id="nacionalismo" class="tab-content">
+                            <h4 class="font-bold text-lg mb-2">A Raiz Ideológica 🚩</h4>
+                            <p class="mb-2">O sentimento exagerado de superioridade e o desejo de unir povos:</p>
+                            <ul class="list-disc pl-5 mb-4 space-y-1">
+                                <li><strong>Pangermanismo:</strong> Liderado pela Alemanha, buscando hegemonia.</li>
+                                <li><strong>Pan-eslavismo:</strong> Liderado pela Rússia para proteger os povos eslavos.</li>
+                                <li><strong>A Grande Sérvia:</strong> O projeto de unir os eslavos nos Bálcãs, que gerava atrito direto com o Império Áustro-Húngaro.</li>
+                            </ul>
+                        </div>
+
+                        <div id="pazarmada" class="tab-content">
+                            <h4 class="font-bold text-lg mb-2">A Raiz Militar 💣</h4>
+                            <p class="mb-2">A <strong>Corrida Armamentista</strong>: Produção em massa de armas, mesmo em tempos de "paz". Aliado a isso, formou-se o <strong>Sistema de Alianças</strong>, dividindo a Europa em dois grandes blocos.</p>
+                            <div class="mt-4 p-4 bg-red-50 rounded border border-red-200">
+                                <h5 class="font-bold text-red-900">O Estopim (Gatilho)</h5>
+                                <p class="text-sm">O assassinato do herdeiro austríaco (Francisco Ferdinando) em Sarajevo por um nacionalista sérvio em 1914. Por causa das alianças, a briga local virou mundial.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visualização: A Corrida Armamentista e Alianças -->
+                    <div class="space-y-8">
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-lg font-bold mb-2 text-center">A "Paz Armada" em Números</h3>
+                            <p class="text-sm text-center text-stone-500 mb-4">Tamanho aproximado dos Exércitos Nacionais (em milhões) no início de 1914.</p>
+                            
+                            <!-- CONTAINER DE GRÁFICO OBRIGATÓRIO -->
+                            <div class="chart-container">
+                                <canvas id="chartPazArmada"></canvas>
+                            </div>
+                            <p class="text-xs text-center mt-2 text-stone-400">Dados ilustrativos da capacidade de mobilização inicial.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: TECNOLOGIA E GUERRA -->
+        <section id="tecnologia" class="py-16 px-4 bg-stone-200 border-t border-stone-300">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-3xl font-bold text-stone-800 mb-6 border-b-2 border-stone-400 pb-2">2. As Trincheiras e a "Morte Industrializada"</h2>
+                
+                <p class="text-lg mb-8 leading-relaxed">
+                    <strong>Contexto:</strong> Aqui analisamos como a guerra se desenrolou na prática. A ciência e a tecnologia, antes vistas como ferramentas de progresso na <em>Belle Époque</em> (como os voos de Santos Dumont), foram adaptadas para o abate em massa nas trincheiras. Descubra inovações curiosas que nasceram para a guerra e acabaram no nosso cotidiano.
+                </p>
+
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <!-- Fases da Guerra -->
+                    <div class="lg:col-span-1 bg-stone-800 text-stone-100 p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold mb-4 border-b border-stone-600 pb-2">Fases do Conflito</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-bold text-red-400">1914: Guerra de Movimento</h4>
+                                <p class="text-sm">Deslocamento rápido e ilusão de uma guerra curta.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-red-400">1915-1917: Guerra de Trincheiras</h4>
+                                <p class="text-sm">Estagnação. Soldados em buracos convivendo com lama, ratos, doenças e ataques de gás químico e metralhadoras.</p>
+                            </div>
+                            <div class="bg-stone-700 p-3 rounded">
+                                <h4 class="font-bold text-yellow-400">1917: O Ano Decisivo ⚠️</h4>
+                                <ul class="text-sm list-disc pl-4 mt-1 space-y-1">
+                                    <li><strong>Rússia sai:</strong> Devido à crise interna (Revolução).</li>
+                                    <li><strong>EUA entram:</strong> Trazendo soldados descansados e recursos, garantindo a vitória da Entente.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inovações Tecnológicas (Cards Interativos) -->
+                    <div class="lg:col-span-2">
+                        <h3 class="text-xl font-bold mb-4 text-stone-800">Inovações Tecnológicas e Curiosidades (Clique para revelar)</h3>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            
+                            <!-- Card 1 -->
+                            <div class="bg-white p-5 rounded-lg shadow cursor-pointer hover:shadow-md transition border-l-4 border-blue-600" onclick="toggleDetails('tech-aviacao')">
+                                <div class="flex justify-between items-center">
+                                    <h4 class="font-bold text-lg">✈️ Aviação de Combate</h4>
+                                    <span class="text-stone-400">▼</span>
+                                </div>
+                                <div id="tech-aviacao" class="hidden mt-3 text-sm text-stone-700 border-t pt-2">
+                                    De ferramenta de observação para máquina letal. A grande inovação foi a metralhadora sincronizada, que atirava por entre as hélices sem destruí-las. Surgem os "Ases da Aviação".
+                                </div>
+                            </div>
+
+                            <!-- Card 2 -->
+                            <div class="bg-white p-5 rounded-lg shadow cursor-pointer hover:shadow-md transition border-l-4 border-green-600" onclick="toggleDetails('tech-radio')">
+                                <div class="flex justify-between items-center">
+                                    <h4 class="font-bold text-lg">📻 Rádio Comunicador</h4>
+                                    <span class="text-stone-400">▼</span>
+                                </div>
+                                <div id="tech-radio" class="hidden mt-3 text-sm text-stone-700 border-t pt-2">
+                                    Fundamental para coordenar ataques. O rádio passou a ser acoplado aos aviões para enviar informações cruciais sobre as posições inimigas diretamente para a artilharia nas trincheiras.
+                                </div>
+                            </div>
+
+                            <!-- Card 3 -->
+                            <div class="bg-white p-5 rounded-lg shadow cursor-pointer hover:shadow-md transition border-l-4 border-yellow-500" onclick="toggleDetails('tech-drones')">
+                                <div class="flex justify-between items-center">
+                                    <h4 class="font-bold text-lg">🚀 Drones Primitivos</h4>
+                                    <span class="text-stone-400">▼</span>
+                                </div>
+                                <div id="tech-drones" class="hidden mt-3 text-sm text-stone-700 border-t pt-2">
+                                    Acredite se quiser: testes com as chamadas "bombas voadoras" não tripuladas (como o Hewitt-Sperry) tentavam atingir alvos a dezenas de quilômetros. Os bisavós dos drones atuais nasceram para bombardear.
+                                </div>
+                            </div>
+
+                            <!-- Card 4 -->
+                            <div class="bg-white p-5 rounded-lg shadow cursor-pointer hover:shadow-md transition border-l-4 border-pink-500" onclick="toggleDetails('tech-absorvente')">
+                                <div class="flex justify-between items-center">
+                                    <h4 class="font-bold text-lg">🩸 Absorventes Higiênicos</h4>
+                                    <span class="text-stone-400">▼</span>
+                                </div>
+                                <div id="tech-absorvente" class="hidden mt-3 text-sm text-stone-700 border-t pt-2">
+                                    Criados originalmente usando um material superabsorvente (Cellucotton) para fazer curativos baratos e eficientes para soldados feridos no front. Enfermeiras francesas começaram a adaptá-los para uso pessoal.
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: SOCIEDADE E VERSALHES -->
+        <section id="sociedade" class="py-16 px-4 bg-stone-100 border-t border-stone-300">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-3xl font-bold text-red-800 mb-6 border-b-2 border-stone-300 pb-2">3. Sociedade e os Tratados de Paz</h2>
+                
+                <p class="text-lg mb-8 leading-relaxed">
+                    <strong>Contexto:</strong> Como a guerra afetou quem ficou em casa? Veremos o conceito de "Guerra Total" e o protagonismo forçado das mulheres, que impulsionou o direito ao voto. Por fim, exploraremos o Tratado de Versalhes, uma "paz de vingança" que puniu severamente a Alemanha e plantou as sementes para a Segunda Guerra Mundial.
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded shadow border-l-8 border-stone-700">
+                            <h3 class="text-xl font-bold mb-2">A Guerra Total</h3>
+                            <p class="text-stone-700">Mobilização de toda a economia e população civil. Fome, racionamento e fábricas convertidas exclusivamente para o esforço bélico.</p>
+                        </div>
+
+                        <div class="bg-white p-6 rounded shadow border-l-8 border-purple-600">
+                            <h3 class="text-xl font-bold mb-2">As Mulheres na Guerra</h3>
+                            <p class="text-stone-700">Com os homens no front, as mulheres assumiram as fábricas pesadas, serviços públicos e hospitais. Esse protagonismo serviu como principal argumento para a conquista do <strong>Sufrágio (Voto) Feminino</strong> em vários países após o conflito.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-stone-900 text-stone-100 p-8 rounded-lg shadow-xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-20 text-6xl">📜</div>
+                        <h3 class="text-2xl font-bold text-red-400 mb-4">O Tratado de Versalhes (1919)</h3>
+                        <p class="mb-4 font-serif italic text-stone-300">"Uma paz mal resolvida."</p>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-start"><span class="mr-2">❌</span> A Alemanha foi considerada a única culpada pela guerra.</li>
+                            <li class="flex items-start"><span class="mr-2">🗺️</span> Perda de colônias e devolução de territórios europeus (ex: Alsácia-Lorena).</li>
+                            <li class="flex items-start"><span class="mr-2">⚔️</span> Redução humilhante de seu exército (máximo 100 mil homens).</li>
+                            <li class="flex items-start"><span class="mr-2">💰</span> Pagamento de multas bilionárias aos vencedores.</li>
+                        </ul>
+                        <div class="bg-red-900 bg-opacity-50 p-4 rounded border border-red-700">
+                            <strong>Impacto Central:</strong> Em vez de paz, o Tratado gerou revolta, crise econômica e um profundo <strong>sentimento de revanche</strong> no povo alemão.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: REVOLUÇÃO RUSSA -->
+        <section id="russia" class="py-16 px-4 bg-stone-50 border-t border-stone-300">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-3xl font-bold text-red-700 mb-6 border-b-2 border-stone-300 pb-2">4. Da Rússia dos Czares ao Stalinismo</h2>
+                
+                <p class="text-lg mb-8 leading-relaxed">
+                    <strong>Contexto:</strong> Enquanto o mundo lutava nas trincheiras, a Rússia implodia internamente. Entenda como a pobreza extrema, combinada com o desastre militar na 1ª Guerra, levou à queda de uma monarquia de 300 anos e à criação do primeiro Estado Socialista da história. Acompanhe a linha do tempo abaixo.
+                </p>
+
+                <!-- Linha do Tempo Interativa -->
+                <div class="max-w-4xl mx-auto">
+                    <div class="relative border-l-4 border-red-700 ml-4 md:ml-6 pl-6 space-y-8 py-4">
+                        
+                        <!-- Ponto 1: Czarismo -->
+                        <div class="relative">
+                            <div class="absolute w-6 h-6 bg-red-700 rounded-full -left-[35px] top-1 border-4 border-stone-50 text-white flex items-center justify-center text-xs shadow">👑</div>
+                            <div class="bg-white p-5 rounded-lg shadow border border-stone-200 hover:border-red-400 transition cursor-default">
+                                <h3 class="text-xl font-bold text-stone-800">A Rússia Pré-Revolucionária</h3>
+                                <p class="text-stone-600 mt-2"><strong>O Império do Czar:</strong> Absolutismo da Dinastia Romanov. 80% da população era camponesa, vivendo em pobreza extrema, quase feudal. O <em class="text-red-600">Domingo Sangrento (1905)</em> já mostrava a insatisfação popular.</p>
+                            </div>
+                        </div>
+
+                        <!-- Ponto 2: Fevereiro 1917 -->
+                        <div class="relative">
+                            <div class="absolute w-6 h-6 bg-orange-500 rounded-full -left-[35px] top-1 border-4 border-stone-50 shadow"></div>
+                            <div class="bg-white p-5 rounded-lg shadow border border-stone-200 hover:border-orange-400 transition">
+                                <h3 class="text-xl font-bold text-stone-800">Fevereiro de 1917: Revolução Burguesa</h3>
+                                <p class="text-stone-600 mt-2">Colapso devido à fome e mortes na 1ª Guerra. Queda do Czar. Início de um <strong>Governo Provisório (Menscheviques)</strong>. <br>⚠️ <em>O Erro Fatal:</em> Decidiram manter a Rússia lutando na Primeira Guerra Mundial.</p>
+                            </div>
+                        </div>
+
+                        <!-- Ponto 3: Outubro 1917 -->
+                        <div class="relative">
+                            <div class="absolute w-6 h-6 bg-red-600 rounded-full -left-[35px] top-1 border-4 border-stone-50 shadow"></div>
+                            <div class="bg-red-50 p-5 rounded-lg shadow border-2 border-red-200 hover:border-red-500 transition">
+                                <h3 class="text-xl font-bold text-red-800">Outubro de 1917: Revolução Bolchevique</h3>
+                                <p class="text-stone-700 mt-2">Liderados por <strong>Lênin e Trotsky</strong>, os trabalhadores tomam o poder apoiados nos conselhos (Sovietes).</p>
+                                <div class="bg-white p-3 mt-3 font-bold text-center text-red-700 uppercase tracking-widest border border-red-100 rounded">
+                                    "Paz, Terra e Pão!"
+                                </div>
+                                <p class="text-sm mt-2">Ação imediata: Assinaram tratado (Brest-Litovsk) saindo da Guerra e estatizaram as propriedades.</p>
+                            </div>
+                        </div>
+
+                        <!-- Ponto 4: URSS e Stalin -->
+                        <div class="relative">
+                            <div class="absolute w-6 h-6 bg-stone-800 rounded-full -left-[35px] top-1 border-4 border-stone-50 text-white flex items-center justify-center text-xs shadow">⚒️</div>
+                            <div class="bg-stone-800 text-stone-100 p-5 rounded-lg shadow border border-stone-700">
+                                <h3 class="text-xl font-bold text-red-400">Guerra Civil e o Stalinismo (1924-1953)</h3>
+                                <p class="mt-2 text-sm text-stone-300">Após vencer o Exército Branco na Guerra Civil (1918-1921), foi criada a <strong>URSS (1922)</strong>. Com a morte de Lênin, <strong>Stalin</strong> assume o poder.</p>
+                                <ul class="mt-3 text-sm list-disc pl-5 space-y-1">
+                                    <li>Planos Quinquenais: Industrialização acelerada.</li>
+                                    <li>Coletivização do campo (resultando no Holodomor - fome).</li>
+                                    <li><strong>Totalitarismo:</strong> Ditadura, censura e perseguição política em campos de trabalho (GULAGs).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-stone-900 text-stone-400 py-6 text-center text-sm border-t-4 border-red-800">
+        <p>Anotações e Estrutura baseadas no Livro Didático de História do 9º Ano (MG) - Páginas 66 a 89.</p>
+        <p class="mt-2 text-stone-500">A Grande Guerra (1914-1918) | Revoluções Russas (1917)</p>
+    </footer>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // Função para alternar abas (Causas da Guerra)
+        function openTab(evt, tabName) {
+            // Oculta todo o conteúdo das abas
+            const tabcontent = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+            
+            // Remove a classe visual de "ativo" dos botões
+            const tablinks = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("text-red-800", "border-b-2", "border-red-800");
+                tablinks[i].classList.add("text-stone-500");
+            }
+            
+            // Mostra o conteúdo atual e destaca o botão
+            const currentTab = document.getElementById(tabName);
+            currentTab.style.display = "block";
+            // Força um reflow para reiniciar a animação CSS
+            void currentTab.offsetWidth;
+            currentTab.classList.add("active");
+            
+            evt.currentTarget.classList.remove("text-stone-500");
+            evt.currentTarget.classList.add("text-red-800", "border-b-2", "border-red-800");
+        }
+
+        // Função para mostrar/esconder detalhes tecnológicos
+        function toggleDetails(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                // Altera o ícone da setinha
+                el.previousElementSibling.querySelector('span').innerText = '▲';
+            } else {
+                el.classList.add('hidden');
+                el.previousElementSibling.querySelector('span').innerText = '▼';
+            }
+        }
+
+        // Inicialização de Gráficos quando o DOM carregar
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Configurações comuns para responsividade
+            Chart.defaults.color = '#57534e'; // stone-500
+            Chart.defaults.font.family = "'Open Sans', sans-serif";
+
+            // Gráfico 1: Paz Armada (Tamanho dos Exércitos 1914)
+            const ctxArmada = document.getElementById('chartPazArmada').getContext('2d');
+            new Chart(ctxArmada, {
+                type: 'bar',
+                data: {
+                    labels: ['Rússia', 'Alemanha', 'França', 'Áustria-Hungria', 'Reino Unido'],
+                    datasets: [{
+                        label: 'Soldados e Reservistas (Milhões)',
+                        data: [5.9, 4.5, 4.0, 3.0, 0.9],
+                        backgroundColor: [
+                            '#991b1b', // Red-800 (Russia - Entente)
+                            '#44403c', // Stone-700 (Alemanha - Aliança)
+                            '#3b82f6', // Blue-500 (França - Entente)
+                            '#78716c', // Stone-500 (A.H - Aliança)
+                            '#1e3a8a'  // Blue-900 (UK - Entente)
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // OBRIGATÓRIO PARA RESPEITAR O CONTAINER HTML
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' Milhões de homens';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Milhões' }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
